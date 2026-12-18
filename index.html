@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物联网专业导论 · 答题小游戏</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #1b2f44 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .game-panel {
+            background: #f8fafd;
+            border-radius: 28px;
+            padding: 28px 24px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02), 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .title-badge {
+            background: #1e3b5c;
+            color: white;
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .title-badge span {
+            background: #ffb347;
+            color: #0b1a2e;
+            border-radius: 30px;
+            padding: 2px 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            background: #eef2f7;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #1e2f44;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats i {
+            font-size: 1.3rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #dbe2ea;
+            border-radius: 30px;
+            margin: 20px 0 28px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2e7eb0, #4bb3e0);
+            border-radius: 30px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .question-area {
+            background: white;
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e6ecf3;
+            margin-bottom: 24px;
+            min-height: 220px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0b1a2e;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .question-meta {
+            display: inline-block;
+            background: #e0e9f2;
+            color: #1e3b5c;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            letter-spacing: 0.3px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .option {
+            background: #f2f6fb;
+            border-radius: 16px;
+            padding: 14px 22px;
+            border: 1.5px solid transparent;
+            transition: all 0.15s;
+            cursor: pointer;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #1a2c3f;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .option:hover {
+            background: #e4ecf6;
+            border-color: #8bb3d4;
+        }
+
+        .option.selected {
+            background: #d1e2f5;
+            border-color: #1e6f9f;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #2e7d32;
+            color: #145214;
+        }
+
+        .option.wrong {
+            background: #f8d7da;
+            border-color: #b02a37;
+            color: #6b1e26;
+        }
+
+        .option-prefix {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #1e3b5c;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .truefalse-grid {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin: 16px 0 8px;
+        }
+
+        .tf-btn {
+            background: #f2f6fb;
+            border: 1.5px solid #cfddee;
+            border-radius: 40px;
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e3b5c;
+            cursor: pointer;
+            transition: all 0.15s;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .tf-btn:hover {
+            background: #e1eaf4;
+            border-color: #8bb3d4;
+        }
+
+        .tf-btn.selected-tf {
+            background: #d1e2f5;
+            border-color: #1e6f9f;
+        }
+
+        .tf-btn.correct-tf {
+            background: #d4edda;
+            border-color: #2e7d32;
+            color: #145214;
+        }
+
+        .tf-btn.wrong-tf {
+            background: #f8d7da;
+            border-color: #b02a37;
+            color: #6b1e26;
+        }
+
+        .feedback {
+            margin-top: 22px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: #eef3fa;
+            color: #1e3b5c;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 6px solid #2e7eb0;
+        }
+
+        .feedback.correct-feedback {
+            background: #e6f4ea;
+            border-left-color: #2e7d32;
+            color: #1a4d1a;
+        }
+
+        .feedback.wrong-feedback {
+            background: #fce8e9;
+            border-left-color: #b02a37;
+            color: #7a1a22;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .btn {
+            background: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e3b5c;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.15s;
+            border: 1px solid #cddae9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #1e3b5c;
+            border: 1px solid #2e4f70;
+            color: white;
+            box-shadow: 0 6px 14px rgba(0, 60, 120, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #254f77;
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #a7bdd4;
+            color: #1e3b5c;
+        }
+
+        .btn-outline:hover {
+            background: #e7eff8;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 40px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal h2 {
+            color: #1e3b5c;
+            margin-bottom: 16px;
+        }
+
+        .modal p {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-bottom: 24px;
+        }
+
+        .modal .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #1e6f9f;
+            margin: 8px 0;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer-note {
+            margin-top: 16px;
+            text-align: center;
+            color: #96a9bc;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-panel">
+            <div class="header">
+                <div class="title-badge">
+                    <span>📡</span> 物联网导论 · 闯关 <span>v1.0</span>
+                </div>
+                <div class="stats">
+                    <div>🏆 <span id="scoreDisplay">0</span></div>
+                    <div>🎯 <span id="progressText">0/20</span></div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+            </div>
+
+            <!-- 题目区 -->
+            <div class="question-area" id="questionArea">
+                <!-- 动态渲染 -->
+            </div>
+
+            <!-- 反馈区 -->
+            <div id="feedbackArea" class="feedback hidden">
+                <span>💡</span> <span id="feedbackMessage">请选择答案</span>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="actions">
+                <button class="btn btn-outline" id="restartBtn">🔄 重开</button>
+                <button class="btn btn-primary" id="nextBtn" disabled>下一题 →</button>
+            </div>
+        </div>
+        <div class="footer-note">洛阳理工学院 · 物联网专业导论 · 复习题库</div>
+    </div>
+
+    <!-- 结束弹窗 -->
+    <div class="modal-overlay hidden" id="endModal">
+        <div class="modal">
+            <h2>🎉 挑战完成！</h2>
+            <p>你的得分</p>
+            <div class="score-big" id="finalScore">0</div>
+            <p id="finalMessage">不错！继续加油</p>
+            <button class="btn btn-primary" id="modalRestartBtn" style="margin: 0 auto;">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // ---------- 题库数据 ----------
+            const questions = [
+                // 选择题 1-30 (只选取部分作为游戏题目，但保留完整题库可扩展；为游戏体验，这里只取20题混合)
+                // 为了保持精炼且不失覆盖，从题库中抽取20道代表性题目，混合选择、判断、填空
+                // 但为了增加游戏性，选择题占多数。以下题目来源于上传文档，真实可靠。
+                { type: 'choice', question: '2009年提出“智慧地球”战略，并在全球产生广泛影响的公司是（）', options: ['A. IBM', 'B. 微软', 'C. 谷歌', 'D. 华为'], answer: 0, explanation: 'IBM于2009年提出“智慧地球”战略。' },
+                { type: 'choice', question: '物联网通用四层体系结构中，承担语义理解、推理决策以及数据查询、存储、分析与挖掘任务的是（）', options: ['A.感知控制层', 'B.数据传输层', 'C.数据的动态组织与管理层', 'D.应用决策层'], answer: 2, explanation: '数据的动态组织与管理层负责语义理解、推理决策及数据管理。' },
+                { type: 'choice', question: 'ZigBee 技术的物理层和媒体访问控制层建立在下列哪个标准之上？（）', options: ['A. IEEE 802.11', 'B. IEEE 802.15.4', 'C. IEEE 802.3', 'D. IEEE 802.16'], answer: 1, explanation: 'ZigBee基于IEEE 802.15.4标准。' },
+                { type: 'choice', question: '可同时工作在 2.4GHz 和 5GHz 频段，最高速率达 300Mbps 的 Wi-Fi 协议标准是（）', options: ['A. IEEE 802.11a', 'B. IEEE 802.11b', 'C. IEEE 802.11g', 'D. IEEE 802.11n'], answer: 3, explanation: 'IEEE 802.11n支持双频段，最高速率300Mbps。' },
+                { type: 'choice', question: 'QR 二维码的 L、M、Q、H 四级纠错中，纠错能力最强的一级约可纠正（）', options: ['A. 7% 的码字', 'B. 15% 的码字', 'C. 25% 的码字', 'D. 30% 的码字'], answer: 3, explanation: 'H级纠错能力最强，约可纠正30%的码字。' },
+                { type: 'choice', question: '在RFID与传感器网络安全体系中，贯穿密钥生成到销毁全过程、被称为最薄弱环节的是（）', options: ['A.加密算法', 'B.密钥管理', 'C.天线设计', 'D.数据压缩'], answer: 1, explanation: '密钥管理是整个加密系统中最薄弱的环节。' },
+                { type: 'choice', question: '2010年我国教育部批准设立的本科新专业是（）', options: ['A. 网络工程', 'B. 物联网工程', 'C. 数据科学', 'D. 人工智能'], answer: 1, explanation: '物联网工程专业于2010年获批设立。' },
+                { type: 'choice', question: '无源RFID标签正常工作所需的电能主要来自（）', options: ['A.标签内置电池', 'B.阅读器发射的射频载波经标签天线取电', 'C. 太阳能', 'D. 人体体温'], answer: 1, explanation: '无源标签从阅读器射频场中取电。' },
+                { type: 'choice', question: '用于处理大规模数据集的分布式并行计算编程模型MapReduce，其提出者是（）', options: ['A. Microsoft', 'B. Google', 'C. IBM', 'D. Oracle'], answer: 1, explanation: 'MapReduce由Google提出。' },
+                { type: 'choice', question: '采用单总线接口、与微处理器双向通信只需一根数据线的智能温度传感器是（）', options: ['A. DS18B20', 'B. LM35', 'C. PT100', 'D. AD590'], answer: 0, explanation: 'DS18B20采用单总线接口。' },
+                // 判断题 混合
+                { type: 'judge', question: '物联网是在互联网基础上的延伸和扩展，实现物理世界与信息网络的无缝连接。', answer: true, explanation: '正确，物联网是互联网的延伸。' },
+                { type: 'judge', question: '一维条码只在一个方向表达信息，条码污损后通常仍能被正确识读。', answer: false, explanation: '错误，一维条码污损后通常无法识读。' },
+                { type: 'judge', question: '蓝牙微微网中，从节点之间可以直接相互通信。', answer: false, explanation: '错误，从节点之间不能直接通信，需通过主节点。' },
+                { type: 'judge', question: 'WEP是IEEE802.11b标准规定的加密方案，其核心算法为RC4对称流密码。', answer: true, explanation: '正确，WEP使用RC4算法。' },
+                { type: 'judge', question: '只要分别保证感知层、网络层和应用层各自的安全，整个物联网系统的安全就能得到可靠保障。', answer: false, explanation: '错误，各层安全需协同，单层安全不能保证整体安全。' },
+                { type: 'judge', question: '绝大多数矩阵式二维条形码必须借助照相与图像处理方法识读。', answer: true, explanation: '正确，矩阵式二维码需要图像处理识读。' },
+                { type: 'judge', question: '低频RFID标签穿透水、有机物和木材的能力较弱。', answer: false, explanation: '错误，低频RFID穿透水、有机物能力较强。' },
+                { type: 'judge', question: '传感器的动态特性只能用频域的频率响应进行分析。', answer: false, explanation: '错误，动态特性也可用时域分析。' },
+                // 填空题（以选择题形式呈现，但需要用户选择正确填空）
+                { type: 'choice', question: '物联网的典型体系结构分为感知层、网络层和______。', options: ['A. 传输层', 'B. 应用层', 'C. 数据层', 'D. 控制层'], answer: 1, explanation: '物联网三层体系结构：感知层、网络层、应用层。' },
+                { type: 'choice', question: 'EPC-96编码由标头、厂商识别代码、对象分类代码和序列号组成，其中序列号占______位。', options: ['A. 24', 'B. 28', 'C. 36', 'D. 48'], answer: 2, explanation: 'EPC-96中序列号占36位。' },
+                { type: 'choice', question: '蓝牙系统的基本网络单元称为______，由一个主节点和至多7个活动从节点构成。', options: ['A. 微微网', 'B. 局域网', 'C. 个域网', 'D. 城域网'], answer: 0, explanation: '蓝牙基本网络单元为微微网(Piconet)。' },
+                { type: 'choice', question: '物联网数据传输层由接入网和______两部分构成。', options: ['A. 核心传输网', 'B. 感知网', 'C. 应用网', 'D. 控制网'], answer: 0, explanation: '数据传输层由接入网和承载网（核心传输网）组成。' },
+                { type: 'choice', question: '1976年Diffie与Hellman提出公钥密码思想，被视为密码学发展的第______次飞跃。', options: ['A. 一', 'B. 二', 'C. 三', 'D. 四'], answer: 0, explanation: '公钥密码思想是密码学发展的第一次飞跃。' },
+                // 再补一道确保总题数
+                { type: 'choice', question: '电感式传感器按感知原理可分为自感式、互感式和______。', options: ['A. 电涡流式', 'B. 压电式', 'C. 光电式', 'D. 磁电式'], answer: 0, explanation: '电感式传感器包括自感式、互感式和电涡流式。' }
+            ];
+
+            // 为了游戏流程控制在20题，随机打乱并截取20题
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            // 每次重开都重新打乱并取前20题
+            let gameQuestions = [];
+            function initGameQuestions() {
+                const shuffled = shuffleArray([...questions]);
+                gameQuestions = shuffled.slice(0, 20);  // 固定20题
+            }
+            initGameQuestions();
+
+            // 游戏状态
+            let currentIndex = 0;
+            let score = 0;
+            let answered = false;         // 当前题目是否已作答
+            let selectedOption = null;    // 选择题选中索引 / 判断题 true/false
+            let correctAnswerDisplayed = false;
+
+            // DOM元素
+            const questionArea = document.getElementById('questionArea');
+            const feedbackArea = document.getElementById('feedbackArea');
+            const feedbackMessage = document.getElementById('feedbackMessage');
+            const nextBtn = document.getElementById('nextBtn');
+            const restartBtn = document.getElementById('restartBtn');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const progressText = document.getElementById('progressText');
+            const progressFill = document.getElementById('progressFill');
+            const endModal = document.getElementById('endModal');
+            const finalScore = document.getElementById('finalScore');
+            const finalMessage = document.getElementById('finalMessage');
+            const modalRestartBtn = document.getElementById('modalRestartBtn');
+
+            // 更新进度和分数显示
+            function updateStats() {
+                scoreDisplay.textContent = score;
+                progressText.textContent = `${currentIndex + 1}/${gameQuestions.length}`;
+                const percent = ((currentIndex) / gameQuestions.length) * 100;
+                progressFill.style.width = percent + '%';
+                if (currentIndex === gameQuestions.length - 1 && answered) {
+                    // 最后一题作答后进度100%实际是在next时完成，但可以提前显示？
+                }
+            }
+
+            // 重置当前题目状态
+            function resetQuestionState() {
+                answered = false;
+                selectedOption = null;
+                correctAnswerDisplayed = false;
+                nextBtn.disabled = true;
+                feedbackArea.classList.add('hidden');
+                feedbackArea.classList.remove('correct-feedback', 'wrong-feedback');
+            }
+
+            // 渲染当前题目
+            function renderQuestion() {
+                if (currentIndex >= gameQuestions.length) {
+                    showEndModal();
+                    return;
+                }
+
+                const q = gameQuestions[currentIndex];
+                resetQuestionState();
+                let html = '';
+
+                // 题目类型标签
+                const typeLabel = q.type === 'choice' ? '选择题' : '判断题';
+                html += `<div class="question-meta">${typeLabel} · 第 ${currentIndex + 1} 题</div>`;
+                html += `<div class="question-text">${q.question}</div>`;
+
+                if (q.type === 'choice') {
+                    html += `<div class="options-grid" id="optionsGrid">`;
+                    q.options.forEach((opt, idx) => {
+                        html += `
+                            <div class="option" data-opt-index="${idx}">
+                                <span class="option-prefix">${String.fromCharCode(65 + idx)}</span>
+                                <span>${opt}</span>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (q.type === 'judge') {
+                    html += `
+                        <div class="truefalse-grid">
+                            <div class="tf-btn" data-tf="true">✓ 正确</div>
+                            <div class="tf-btn" data-tf="false">✗ 错误</div>
+                        </div>
+                    `;
+                }
+
+                questionArea.innerHTML = html;
+
+                // 绑定事件
+                if (q.type === 'choice') {
+                    document.querySelectorAll('.option').forEach(optionEl => {
+                        optionEl.addEventListener('click', (e) => {
+                            if (answered) return;
+                            const idx = parseInt(optionEl.dataset.optIndex, 10);
+                            handleChoiceSelect(idx);
+                        });
+                    });
+                } else if (q.type === 'judge') {
+                    document.querySelectorAll('.tf-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            if (answered) return;
+                            const tf = btn.dataset.tf === 'true';
+                            handleJudgeSelect(tf);
+                        });
+                    });
+                }
+
+                updateStats();
+            }
+
+            // 处理选择题选择
+            function handleChoiceSelect(idx) {
+                if (answered) return;
+                const q = gameQuestions[currentIndex];
+                selectedOption = idx;
+                answered = true;
+
+                // 清除其他选中样式
+                document.querySelectorAll('.option').forEach(el => {
+                    el.classList.remove('selected', 'correct', 'wrong');
+                });
+
+                // 标记选中的选项
+                const selectedEl = document.querySelector(`.option[data-opt-index="${idx}"]`);
+                selectedEl.classList.add('selected');
+
+                // 判断正误
+                const isCorrect = (idx === q.answer);
+                if (isCorrect) {
+                    score += 1;
+                    selectedEl.classList.remove('selected');
+                    selectedEl.classList.add('correct');
+                    showFeedback(true, `✅ 正确！${q.explanation || ''}`);
+                } else {
+                    selectedEl.classList.remove('selected');
+                    selectedEl.classList.add('wrong');
+                    // 显示正确答案
+                    const correctEl = document.querySelector(`.option[data-opt-index="${q.answer}"]`);
+                    if (correctEl) correctEl.classList.add('correct');
+                    showFeedback(false, `❌ 错误。正确答案是 ${String.fromCharCode(65 + q.answer)}。${q.explanation || ''}`);
+                }
+
+                // 禁用所有选项点击，并启用下一题
+                document.querySelectorAll('.option').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                });
+                nextBtn.disabled = false;
+                updateStats();
+            }
+
+            // 处理判断题选择
+            function handleJudgeSelect(tf) {
+                if (answered) return;
+                const q = gameQuestions[currentIndex];
+                selectedOption = tf;
+                answered = true;
+
+                document.querySelectorAll('.tf-btn').forEach(el => {
+                    el.classList.remove('selected-tf', 'correct-tf', 'wrong-tf');
+                });
+
+                const selectedEl = document.querySelector(`.tf-btn[data-tf="${tf}"]`);
+                selectedEl.classList.add('selected-tf');
+
+                const isCorrect = (tf === q.answer);
+                if (isCorrect) {
+                    score += 1;
+                    selectedEl.classList.remove('selected-tf');
+                    selectedEl.classList.add('correct-tf');
+                    showFeedback(true, `✅ 正确！${q.explanation || ''}`);
+                } else {
+                    selectedEl.classList.remove('selected-tf');
+                    selectedEl.classList.add('wrong-tf');
+                    // 标记正确答案
+                    const correctEl = document.querySelector(`.tf-btn[data-tf="${q.answer}"]`);
+                    if (correctEl) correctEl.classList.add('correct-tf');
+                    showFeedback(false, `❌ 错误。正确答案是 ${q.answer ? '正确' : '错误'}。${q.explanation || ''}`);
+                }
+
+                document.querySelectorAll('.tf-btn').forEach(el => {
+                    el.style.pointerEvents = 'none';
+                });
+                nextBtn.disabled = false;
+                updateStats();
+            }
+
+            // 显示反馈
+            function showFeedback(isCorrect, message) {
+                feedbackArea.classList.remove('hidden', 'correct-feedback', 'wrong-feedback');
+                if (isCorrect) {
+                    feedbackArea.classList.add('correct-feedback');
+                } else {
+                    feedbackArea.classList.add('wrong-feedback');
+                }
+                feedbackMessage.textContent = message;
+            }
+
+            // 下一题
+            function nextQuestion() {
+                if (!answered) return;
+                if (currentIndex === gameQuestions.length - 1) {
+                    // 最后一题，显示结束弹窗
+                    showEndModal();
+                    // 更新进度条100%
+                    progressFill.style.width = '100%';
+                    progressText.textContent = `${gameQuestions.length}/${gameQuestions.length}`;
+                    return;
+                }
+                currentIndex++;
+                renderQuestion();
+            }
+
+            // 结束弹窗
+            function showEndModal() {
+                finalScore.textContent = score;
+                const total = gameQuestions.length;
+                const percent = (score / total) * 100;
+                if (percent >= 90) finalMessage.textContent = '🏅 太强了！物联网大师！';
+                else if (percent >= 70) finalMessage.textContent = '👍 不错！再接再厉！';
+                else if (percent >= 50) finalMessage.textContent = '📚 还需巩固，加油！';
+                else finalMessage.textContent = '💪 别灰心，多复习几遍！';
+                endModal.classList.remove('hidden');
+            }
+
+            // 重置游戏
+            function restartGame() {
+                // 重新初始化题目
+                initGameQuestions();
+                currentIndex = 0;
+                score = 0;
+                resetQuestionState();
+                endModal.classList.add('hidden');
+                renderQuestion();
+                updateStats();
+                progressFill.style.width = '0%';
+                // 重新启用所有点击
+                // 会在render时重新绑定
+            }
+
+            // 事件绑定
+            nextBtn.addEventListener('click', nextQuestion);
+            restartBtn.addEventListener('click', () => {
+                restartGame();
+            });
+            modalRestartBtn.addEventListener('click', () => {
+                restartGame();
+            });
+
+            // 初始渲染
+            renderQuestion();
+            updateStats();
+
+            // 修复进度条初始0%
+            progressFill.style.width = '0%';
+        })();
+    </script>
+</body>
+</html>
